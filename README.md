@@ -6,6 +6,9 @@ Render only the content of a specific `block` of a Django template. This also wo
 
 Rendering only a part of a template is especially useful when using Django together with libraries like HTMX, see [Template Fragments](https://htmx.org/essays/template-fragments/).
 
+> [!IMPORTANT]
+> This package only supports Django 5. Django 6.0 has [template partials](https://docs.djangoproject.com/en/6.0/ref/templates/language/#template-partials) built in, which use the same `template.html#name` syntax. Django resolves that syntax itself before a template loader sees it, so it no longer reaches this package and raises `TemplateDoesNotExist`. See [Migrating to Django 6](#migrating-to-django-6).
+
 ## Installation
 
 Install with pip:
@@ -118,6 +121,20 @@ settings.TEMPLATES[...]['OPTIONS']['loaders'] = block_fragment_loaders
 
 … where `TEMPLATES[...]` is the entry in `TEMPLATES` with the `NAME` matching
 that passed to `wrap_loaders()`.
+
+## Migrating to Django 6
+
+Remove `django-block-fragments` from your dependencies, `INSTALLED_APPS` and template loaders. Then wrap the content of each block that you render or include on its own in a partial of the same name:
+
+```html
+{% block content %}
+{% partialdef content inline %}
+Some content
+{% endpartialdef content %}
+{% endblock content %}
+```
+
+`render(request, "template.html#content", {})` and `{% include "template.html#content" %}` stay as they are. In contrast to a block fragment, a partial is only found in the template that defines it, not in one that extends it.
 
 ## Development
 
